@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ObjectOS — Know what you own</title>
+<meta name="description" content="ObjectOS is a local-first Android app that inventories everything you own: scan an item, OCR pre-fills brand/model/price, track warranty, maintenance and value, export an insurance report. No account, no cloud.">
+<meta property="og:title" content="ObjectOS — Know what you own">
+<meta property="og:description" content="Scan your home. Track warranties, maintenance and value. Export an insurance-ready report. Local-first, open source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="banner.svg">
+<style>
+:root{--bg:#0B1220;--card:#131C2E;--teal:#2DD4BF;--txt:#F1F5F9;--dim:#94A3B8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+nav{display:flex;justify-content:space-between;align-items:center}
+nav a{color:var(--dim);text-decoration:none;margin-left:18px}
+.logo{font-weight:800;font-size:22px}.logo span{color:var(--teal)}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;margin:56px 0 16px}
+h1 em{color:var(--teal);font-style:normal}
+.sub{font-size:20px;color:var(--dim);max-width:640px;line-height:1.5}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:32px 0}
+.btn{background:var(--teal);color:#06231F;font-weight:700;padding:14px 22px;border-radius:14px;text-decoration:none}
+.btn.ghost{background:var(--card);color:var(--txt)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:40px}
+.card{background:var(--card);border-radius:18px;padding:22px}
+.card h3{margin:0 0 8px}.card p{color:var(--dim);line-height:1.55;margin:0}
+.challenge{background:linear-gradient(135deg,#0F766E,#134E4A);border-radius:18px;padding:28px;margin-top:40px}
+.challenge h2{margin:0 0 8px}.challenge p{margin:0;color:#CCFBF1;line-height:1.55}
+.heroimg{width:100%;border-radius:20px;margin-top:8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.pair img{width:100%;height:100%;object-fit:cover;border-radius:18px}footer{color:var(--dim);margin-top:56px;font-size:14px}footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="logo">◆ Object<span>OS</span></div>
+  <div><a href="#features">Features</a><a href="https://github.com/bilel11111/objectos">GitHub</a><a href="https://bileljammazi.cv">Author</a></div>
+</nav>
+<h1>Never lose track of <em>what you own</em>, what it is worth, or how to take care of it.</h1>
+<p class="sub">Photograph an item — or its rating label or receipt. On-device OCR pre-fills brand, model, serial, price and purchase date. ObjectOS tracks warranty expiry, maintenance and estimated value, then exports an insurance-ready report in one tap.</p>
+<div class="cta">
+  <a class="btn" href="https://github.com/bilel11111/objectos">Get the app / source</a>
+  <a class="btn ghost" href="#features">See how it works</a>
+</div>
+<img class="heroimg" src="banner.svg" alt="ObjectOS scanning a home shelf">
+<div class="pair"><img src="hero.svg" alt="Organized shelf with scanner cube"><img src="warranty.svg" alt="Warranty shield over documents"></div>
+<div class="grid" id="features">
+  <div class="card"><h3>📷 Scan item</h3><p>Camera or gallery photo, stored privately inside the app. No account, no cloud upload.</p></div>
+  <div class="card"><h3>🔎 On-device OCR</h3><p>ML Kit reads labels and receipts fully offline and pre-fills the fields. You confirm before saving — nothing is invented.</p></div>
+  <div class="card"><h3>🛡 Warranty radar</h3><p>Dashboard shows warranties ending within 90 days; a notification warns you 30 days before expiry.</p></div>
+  <div class="card"><h3>🔧 Maintenance</h3><p>Set a care interval per item — filters, descaling, bike service — and get reminded when it is due.</p></div>
+  <div class="card"><h3>📊 Home value</h3><p>See what your possessions are worth today: resale estimates or honest depreciation, room by room.</p></div>
+  <div class="card"><h3>📄 Insurance export</h3><p>One tap produces an HTML report (print to PDF) or CSV spreadsheet for insurance, moving or resale.</p></div>
+</div>
+<div class="challenge">
+  <h2>The 10-minute home inventory challenge</h2>
+  <p>Scan your home in 10 minutes and discover how much your possessions are worth, which warranties expire soon, what needs maintenance, and what you could sell. Your data never leaves your phone — ObjectOS has no internet permission at all.</p>
+</div>
+<footer>ObjectOS v0.2.0 · Open source (MIT) · Built by <a href="https://bileljammazi.cv">Bilel Jammazi</a> · Honest MVP: OCR reads labels/receipts; plain-photo object recognition is on the roadmap.</footer>
+</div>
+</body>
+</html>

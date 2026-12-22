@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+local.properties
+/build
+/app/build
+captures/
+.externalNativeBuild/
+.cxx/
+*.keystore
+*.jks
+keystore.properties
+build-manual/
+objectos.apk
+app/src/main/res/drawable-nodpi/*.webp
+docs/*.webp
+site/*.webp
