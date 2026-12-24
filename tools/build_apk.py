@@ -121,7 +121,12 @@ ANDROID_NS = "http://schemas.android.com/apk/res/android"
 ET.register_namespace("android", ANDROID_NS)
 
 def run(cmd, **kw):
-    print("+", " ".join("pass:***" if c.startswith("pass:") else c for c in cmd[:6]), "..." if len(cmd) > 6 else "")
+    shown, skip = [], False
+    for c in cmd:
+        if skip: shown.append("***"); skip = False; continue
+        if c in ("-storepass", "-keypass", "--ks-pass", "--key-pass"): shown.append(c); skip = True; continue
+        shown.append("pass:***" if c.startswith("pass:") else c)
+    print("+", " ".join(shown))
     subprocess.run(cmd, check=True, **kw)
 
 def fetch(url, dest):
@@ -319,8 +324,8 @@ def main():
     extra = ":".join(p for p in packages if p != "com.bilel.objectos")
     run([os.path.join(bt, "aapt2"), "link", "-o", base_apk, "-I", android_jar,
          "--manifest", merged_manifest, "--min-sdk-version", "26",
-         "--target-sdk-version", "34", "--version-code", "2",
-         "--version-name", "0.2.0", "--java", gen_dir,
+         "--target-sdk-version", "34", "--version-code", "4",
+         "--version-name", "0.3.0", "--java", gen_dir,
          "--extra-packages", extra, "--auto-add-overlay"] + res_zips)
 
     # ---- compile ----

@@ -160,10 +160,19 @@ public class MainActivity extends Activity {
         dash.addView(tv(String.format(Locale.US, "%.0f %s", value, cur), 34, TXT, true));
         dash.addView(tv(items.size() + " items  ·  " + expiring + " warranties ending <90d  ·  "
                 + maint + " maintenance due", 14, DIM, false));
+        if (!items.isEmpty()) {
+            int incomplete = InventoryInsights.incompleteCount(items);
+            int dupes = InventoryInsights.duplicates(items).size();
+            String insight = "Record health " + InventoryInsights.healthPercent(items) + "%"
+                    + "  ·  top room: " + InventoryInsights.topRoom(items, now)
+                    + (incomplete > 0 ? "  ·  " + incomplete + " incomplete" : "  ·  all records complete ✓")
+                    + (dupes > 0 ? "  ·  ⚠ " + dupes + " possible duplicate" + (dupes == 1 ? "" : "s") : "");
+            dash.addView(tv(insight, 13, incomplete > 0 || dupes > 0 ? AMBER : TEAL, false));
+        }
         page.addView(dash, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 16));
 
         EditText search = new EditText(this);
-        search.setHint("Search items, brands, rooms…");
+        search.setHint("Search name, brand, serial, room… (multi-word works)");
         search.setHintTextColor(DIM); search.setTextColor(TXT);
         search.setBackground(round(CARD, 14));
         search.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -172,7 +181,7 @@ public class MainActivity extends Activity {
 
         LinearLayout chips = new LinearLayout(this);
         chips.setOrientation(LinearLayout.HORIZONTAL);
-        String[] chipNames = {"All", "Warranty soon", "Maintenance"};
+        String[] chipNames = {"All", "Warranty", "Maintenance", "Incomplete"};
         final LinearLayout listBox = new LinearLayout(this);
         listBox.setOrientation(LinearLayout.VERTICAL);
         for (int c = 0; c < chipNames.length; c++) {
@@ -238,9 +247,8 @@ public class MainActivity extends Activity {
             long w = i.warrantyEnd(), m = i.nextMaintenance();
             if (filter == 1 && !(w > 0 && w - now < 90L * 86400000)) continue;
             if (filter == 2 && !(m > 0 && m <= now + 30L * 86400000)) continue;
-            String hay = (i.displayName() + " " + i.brand + " " + i.model + " " + i.room + " " + i.category)
-                    .toLowerCase(Locale.ROOT);
-            if (!query.isEmpty() && !hay.contains(query)) continue;
+            if (filter == 3 && !InventoryInsights.isIncomplete(i)) continue;
+            if (!InventoryInsights.matches(i, query)) continue;
             shown++;
             listBox.addView(itemCard(i, now),
                     lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 10));
@@ -284,10 +292,15 @@ public class MainActivity extends Activity {
         long w = i.warrantyEnd();
         String badge; int badgeColor;
         if (w > 0 && w < now) { badge = "Warranty expired " + DAY.format(new Date(w)); badgeColor = RED; }
-        else if (w > 0 && w - now < 90L * 86400000) { badge = "⚠ Warranty ends " + DAY.format(new Date(w)); badgeColor = AMBER; }
+        else if (w > 0 && w - now < 90L * 86400000) { badge = "⚠ Warranty ends " + DAY.format(new Date(w)) + " (" + i.warrantyDaysLeft(now) + "d left)"; badgeColor = AMBER; }
         else if (w > 0) { badge = "✓ Warranty until " + DAY.format(new Date(w)); badgeColor = TEAL; }
         else { badge = "No warranty recorded"; badgeColor = DIM; }
         info.addView(tv(badge, 13, badgeColor, false));
+        int completeness = InventoryInsights.completenessPercent(i);
+        if (completeness < 75) {
+            info.addView(tv("✎ " + completeness + "% complete — missing "
+                    + String.join(", ", InventoryInsights.missingFields(i)), 12, AMBER, false));
+        }
         long m = i.nextMaintenance();
         if (m > 0 && m <= now + 30L * 86400000) {
             info.addView(tv("🔧 Maintenance " + (m <= now ? "due" : DAY.format(new Date(m))), 13, AMBER, false));

@@ -24,7 +24,7 @@ public final class Exporter {
     public static String toCsv(List<Item> items) {
         StringBuilder sb = new StringBuilder();
         sb.append("Name,Brand,Model,Serial,Category,Room,Purchase date,Price,Currency,")
-          .append("Warranty ends,Maintenance next,Estimated value,Manual,Notes\n");
+          .append("Warranty ends,Maintenance next,Estimated value,Manual,Notes,Warranty status,Completeness %\n");
         long now = System.currentTimeMillis();
         for (Item i : items) {
             sb.append(csvCell(i.displayName())).append(',')
@@ -40,7 +40,9 @@ public final class Exporter {
               .append(day(i.nextMaintenance())).append(',')
               .append(String.format(Locale.US, "%.2f", i.currentValue(now))).append(',')
               .append(csvCell(i.manualUrl)).append(',')
-              .append(csvCell(i.notes)).append('\n');
+              .append(csvCell(i.notes)).append(',')
+              .append(InventoryInsights.warrantyStatus(i, now).name()).append(',')
+              .append(InventoryInsights.completenessPercent(i)).append('\n');
         }
         return sb.toString();
     }
@@ -80,7 +82,21 @@ public final class Exporter {
               .append(String.format(Locale.US, "%.0f %s", i.currentValue(now), i.currency))
               .append("</td></tr>");
         }
-        sb.append("</table><p class='muted'>Estimated values are the owner's estimates / depreciation, not appraisals.</p>");
+        sb.append("</table>");
+        java.util.Map<String, Double> byRoom = InventoryInsights.valueByRoom(items, now);
+        if (!byRoom.isEmpty()) {
+            sb.append("<h2>Value by room</h2><ul>");
+            for (java.util.Map.Entry<String, Double> e : byRoom.entrySet()) {
+                sb.append("<li>").append(esc(e.getKey())).append(": <b>")
+                  .append(String.format(Locale.US, "%.0f %s", e.getValue(), cur))
+                  .append("</b></li>");
+            }
+            sb.append("</ul>");
+        }
+        sb.append(String.format(Locale.US,
+                "<p class='muted'>Record health: %d%% complete · %d record(s) missing insurance details (serial/photo/price…).</p>",
+                InventoryInsights.healthPercent(items), InventoryInsights.incompleteCount(items)));
+        sb.append("<p class='muted'>Estimated values are the owner's estimates / depreciation, not appraisals.</p>");
         sb.append("</body></html>");
         return sb.toString();
     }

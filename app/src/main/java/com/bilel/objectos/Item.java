@@ -52,6 +52,26 @@ public class Item {
         return price * factor;
     }
 
+    /** Days until warranty ends; negative = expired, Long.MIN_VALUE = unknown. */
+    public long warrantyDaysLeft(long now) {
+        return InventoryInsights.warrantyDaysLeft(this, now);
+    }
+
+    public boolean warrantyExpiringSoon(long now) {
+        long d = warrantyDaysLeft(now);
+        return d >= 0 && d <= 90;
+    }
+
+    public boolean maintenanceOverdue(long now) {
+        return InventoryInsights.maintenanceOverdue(this, now);
+    }
+
+    /** Age in years since purchase, 0 when purchase date is unset/future. */
+    public double ageYears(long now) {
+        if (purchaseDate <= 0 || now <= purchaseDate) return 0;
+        return (now - purchaseDate) / (365.25 * 24 * 3600 * 1000.0);
+    }
+
     public String displayName() {
         if (name != null && !name.trim().isEmpty()) return name.trim();
         String s = (brand + " " + model).trim();

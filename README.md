@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.webp" alt="App logo" width="160"></p>
+
 <p align="center">
   <img src="docs/banner.svg" alt="ObjectOS — know what you own" width="100%">
 </p>
@@ -36,7 +38,7 @@ insurance-ready report in one tap.
   <img src="docs/warranty.svg" alt="ObjectOS warranty shield" width="49%">
 </p>
 
-## Features (v0.2.0)
+## Features (v0.3.0)
 
 - 📷 **Scan item** — camera or gallery photo, stored privately in the app
 - 🔎 **On-device OCR** (ML Kit, bundled model, works offline) — pre-fills brand,
@@ -45,10 +47,15 @@ insurance-ready report in one tap.
 - 🗂 **Inventory** — name, brand, model, serial, category, room, purchase date,
   price, warranty (months), maintenance interval, resale estimate, manual link, notes
 - 📊 **Dashboard** — total estimated home value, warranties ending within 90 days,
-  maintenance due; search + filters (All / Warranty soon / Maintenance)
+  maintenance due, **record-health %**, top room by value, incomplete-record and
+  possible-duplicate warnings; multi-word search (name/brand/serial/room/notes)
+  + filters (All / Warranty / Maintenance / **Incomplete**)
+- ✎ **Completeness tracking** — every card shows what's missing for an
+  insurance-ready record (serial, photo, price…); warranty badges show days left
 - 🔔 **Reminders** — daily check, notification when a warranty ends within 30 days
   or maintenance is due (survives reboot)
-- 📄 **Export** — insurance/moving report as HTML (print to PDF) or CSV spreadsheet,
+- 📄 **Export** — insurance/moving report as HTML (print to PDF, with value-by-room
+  summary + record health) or CSV (incl. warranty status + completeness %),
   shared through any app
 - 🔒 **Local-first** — SQLite on the phone, no account, no cloud, no tracking.
   Your inventory only leaves the device when you export it.
@@ -92,7 +99,7 @@ apksigner sign --ks your.keystore --out objectos.apk \
 Pure-JVM tests for the OCR parser, warranty math and exporters (no emulator):
 
 ```bash
-./run-tests.sh   # 18/18
+./run-tests.sh   # OcrParser + InventoryInsights suites
 ```
 
 ## Architecture
@@ -103,6 +110,7 @@ app/src/main/java/com/bilel/objectos/
 ├── Item.java           # inventory model + warranty/maintenance/value math
 ├── Db.java             # SQLite storage (local-first)
 ├── OcrParser.java      # receipt/label text -> structured fields (unit-tested)
+├── InventoryInsights.java # completeness/health/duplicates/search analytics (unit-tested)
 ├── Exporter.java       # CSV + HTML insurance report (unit-tested)
 └── Reminders.java      # daily warranty/maintenance notifications
 ```
